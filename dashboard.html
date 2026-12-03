@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milk Testing Dashboard</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --site-primary: #176b58;
+  --site-on-primary: #ffffff;
+  --site-secondary: #e0f1e9;
+  --site-on-secondary: #153d32;
+  --site-background: #f4f8f5;
+  --site-on-background: #182b25;
+  --site-font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --site-font-heading: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --site-heading-scale: 1;
+  --site-spacing-scale: 1;
+  --site-radius-scale: 1;
+  --site-decoration-opacity: 1;
+  --surface: light-dark(#ffffff, #19231f);
+  --surface-alt: light-dark(#f8fbf9, #202d27);
+  --text: light-dark(#182b25, #eef7f1);
+  --muted: light-dark(#64766e, #a5b8ad);
+  --border: light-dark(#dce7e0, #34463d);
+  --good: #16845b;
+  --warn: #a56812;
+  --bad: #b34a42;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--site-font-body); background: var(--site-background); color: var(--site-on-background); }
+#app { min-height: 100vh; width: 100%; background-color: var(--site-background); color: var(--site-on-background); border-radius: 0; }
+header { background: var(--site-primary); color: var(--site-on-primary); padding: calc(28px * var(--site-spacing-scale)) max(22px, calc((100vw - 1180px) / 2)); }
+.topline { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:12px; }
+.logo { width:42px; height:42px; display:grid; place-items:center; border-radius:13px; background:rgba(255,255,255,.15); font-size:22px; }
+.eyebrow { text-transform:uppercase; letter-spacing:.13em; font-size:11px; font-weight:800; opacity:.78; }
+h1 { font-family:var(--site-font-heading); font-size:calc(28px * var(--site-heading-scale)); margin:4px 0 0; letter-spacing:-.04em; }
+.header-right { font-size:13px; opacity:.9; display:flex; align-items:center; gap:8px; }
+.live-dot { width:8px; height:8px; border-radius:50%; background:#b9f3cf; display:inline-block; }
+main { max-width:1180px; margin:0 auto; padding:28px 22px 44px; }
+.intro { display:flex; justify-content:space-between; gap:20px; align-items:flex-end; margin-bottom:22px; flex-wrap:wrap; }
+.intro h2 { margin:0 0 6px; font-size:calc(22px * var(--site-heading-scale)); letter-spacing:-.03em; }
+.intro p { margin:0; color:var(--muted); line-height:1.55; max-width:660px; font-size:14px; }
+.pill { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--border); border-radius:999px; padding:8px 12px; font-size:12px; background:var(--surface); color:var(--muted); white-space:nowrap; }
+.grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.metric { background:var(--surface); border:1px solid var(--border); border-radius:calc(18px * var(--site-radius-scale)); padding:20px; min-width:0; box-shadow:0 5px 20px rgba(20,50,35,.035); }
+.metric-head { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--muted); font-size:13px; font-weight:650; }
+.metric-icon { width:36px; height:36px; display:grid; place-items:center; background:var(--site-secondary); color:var(--site-on-secondary); border-radius:11px; font-size:18px; }
+.metric-value { margin:16px 0 6px; font-size:clamp(28px,3vw,38px); font-weight:760; letter-spacing:-.055em; line-height:1.1; overflow-wrap:anywhere; }
+.metric-unit { font-size:14px; font-weight:600; letter-spacing:0; color:var(--muted); }
+.metric-note { font-size:12px; color:var(--muted); line-height:1.5; }
+.layout { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr); gap:16px; margin-top:16px; }
+.panel { background:var(--surface); border:1px solid var(--border); border-radius:calc(18px * var(--site-radius-scale)); padding:22px; min-width:0; }
+.panel h3 { margin:0; font-size:17px; letter-spacing:-.02em; }
+.panel-sub { margin:5px 0 18px; color:var(--muted); font-size:12px; line-height:1.5; }
+form { display:grid; grid-template-columns:1fr 1fr; gap:13px; }
+.field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.field.full { grid-column:1 / -1; }
+label { font-size:12px; font-weight:700; color:var(--muted); }
+input, select { width:100%; border:1px solid var(--border); border-radius:10px; padding:11px 12px; background:var(--surface-alt); color:var(--text); font:inherit; font-size:14px; outline:none; }
+input:focus, select:focus { border-color:var(--site-primary); box-shadow:0 0 0 3px color-mix(in srgb, var(--site-primary) 17%, transparent); }
+button { cursor:pointer; border:0; border-radius:11px; padding:12px 15px; background:var(--site-primary); color:var(--site-on-primary); font:inherit; font-size:13px; font-weight:750; }
+button:hover { filter:brightness(1.07); }
+button.secondary { background:var(--site-secondary); color:var(--site-on-secondary); }
+.form-actions { display:flex; gap:10px; grid-column:1 / -1; flex-wrap:wrap; }
+.status-box { display:flex; align-items:flex-start; gap:12px; padding:14px; border-radius:12px; background:var(--surface-alt); border:1px solid var(--border); }
+.status-symbol { width:32px; height:32px; display:grid; place-items:center; flex:none; border-radius:10px; background:var(--site-secondary); color:var(--site-on-secondary); }
+.status-box strong { display:block; font-size:13px; margin:1px 0 4px; }
+.status-box p { margin:0; font-size:12px; color:var(--muted); line-height:1.55; }
+.status-list { display:grid; gap:10px; }
+.notice { margin-top:16px; border-left:3px solid var(--warn); background:light-dark(#fff8e9,#332b1d); color:light-dark(#6e4b15,#f0d9a8); border-radius:8px; padding:13px 15px; font-size:12px; line-height:1.6; }
+.history { margin-top:16px; }
+.table-wrap { overflow-x:auto; margin-top:16px; }
+table { width:100%; border-collapse:collapse; font-size:13px; white-space:nowrap; }
+th { text-align:left; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.08em; padding:0 12px 12px; }
+td { padding:13px 12px; border-top:1px solid var(--border); }
+tbody tr:hover { background:var(--surface-alt); }
+.tag { display:inline-block; border-radius:999px; padding:5px 8px; font-size:11px; font-weight:750; background:var(--site-secondary); color:var(--site-on-secondary); }
+.empty { padding:24px 12px; color:var(--muted); text-align:center; }
+.footer { color:var(--muted); font-size:11px; line-height:1.6; padding:20px 2px 0; }
+@media (max-width:760px) { .grid { grid-template-columns:1fr; } .layout { grid-template-columns:1fr; } header { padding:22px; } main { padding:22px 14px 32px; } .metric { padding:17px; } }
+@media (max-width:400px) { form { grid-template-columns:1fr; } .field.full,.form-actions { grid-column:auto; } }
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="topline">
+    <div class="brand"><div class="logo">🥛</div><div><div class="eyebrow">Student science project</div><h1>Milk Testing Dashboard</h1></div></div>
+    <div class="header-right"><span class="live-dot" id="connectionDot"></span><span id="connectionText">Manual entry mode</span></div>
+  </div>
+</header>
+<main>
+  <section class="intro">
+    <div><h2>Sample overview</h2><p>Record readings from your Arduino Uno sensors, review measurements, and compare samples during your water-dilution experiment.</p></div>
+    <div class="pill" id="connectionPill">● Waiting for local Arduino bridge</div>
+  </section>
+  <section class="grid" aria-label="Current sample readings">
+    <article class="metric"><div class="metric-head"><span>Temperature</span><span class="metric-icon">🌡️</span></div><div class="metric-value" id="tempValue">25.4 <span class="metric-unit">°C</span></div><div class="metric-note" id="tempNote">Last entered sample · edit below</div></article>
+    <article class="metric"><div class="metric-head"><span>Calibrated pH</span><span class="metric-icon">⚗️</span></div><div class="metric-value" id="phValue">6.65</div><div class="metric-note">Uses your two-point buffer calibration</div></article>
+    <article class="metric"><div class="metric-head"><span>TDS estimate</span><span class="metric-icon">💧</span></div><div class="metric-value" id="tdsValue">— <span class="metric-unit">ppm</span></div><div class="metric-note">Only meaningful if your TDS sensor is validated for the sample</div></article>
+  </section>
+  <section class="layout">
+    <article class="panel">
+      <h3>Live readings &amp; sample entry</h3><p class="panel-sub">When the local Python bridge is running, these fields update from the Arduino automatically. You can still save each sample to the history below.</p>
+      <form id="sampleForm">
+        <div class="field"><label for="sampleName">Sample label</label><input id="sampleName" value="Fresh milk" maxlength="40" required></div>
+        <div class="field"><label for="sampleType">Sample category</label><select id="sampleType"><option>Control / undiluted</option><option>5% added water</option><option>10% added water</option><option>20% added water</option><option>Unknown sample</option><option>Other</option></select></div>
+        <div class="field"><label for="temperature">Temperature (°C)</label><input id="temperature" type="number" step="0.1" value="25.4" min="-20" max="150" required></div>
+        <div class="field"><label for="ph">Calibrated pH</label><input id="ph" type="number" step="0.01" value="6.65" min="0" max="14" required></div>
+        <div class="field"><label for="tds">TDS estimate (ppm)</label><input id="tds" type="number" step="1" min="0" placeholder="Leave blank if unavailable"></div>
+        <div class="field"><label for="notes">Observation</label><input id="notes" maxlength="100" placeholder="e.g. stable after 30 seconds"></div>
+        <div class="form-actions"><button type="submit">Save sample result</button><button class="secondary" type="button" id="resetBtn">Reset fields</button></div>
+      </form>
+    </article>
+    <aside class="panel">
+      <h3>Reading checks</h3><p class="panel-sub">Helpful reminders for interpreting the current entry.</p>
+      <div class="status-list">
+        <div class="status-box"><div class="status-symbol">✓</div><div><strong>Temperature is a supporting measure</strong><p>Use similar sample temperatures when comparing readings. An LM35 output of raw ADC 0 usually points to wiring, power, or A0 connection issues.</p></div></div>
+        <div class="status-box"><div class="status-symbol">⚗</div><div><strong>Verify pH calibration</strong><p>Check the probe in pH 7.00 and pH 4.00 buffer before testing. pH alone cannot confirm added water.</p></div></div>
+        <div class="status-box"><div class="status-symbol">i</div><div><strong>TDS is experimental here</strong><p>A water TDS sensor/formula is not automatically valid for milk. Do not use this number as proof of adulteration.</p></div></div>
+      </div>
+      <div class="notice"><strong>Interpretation note:</strong> This dashboard records observations; it does not certify milk safety or detect adulteration automatically. For added-water screening, compare against an appropriate independent method such as a milk lactometer with temperature correction or a laboratory freezing-point test.</div>
+    </aside>
+  </section>
+  <section class="panel history">
+    <h3>Sample history</h3><p class="panel-sub">Saved entries stay in this page session only; export a CSV to keep a copy.</p>
+    <div class="form-actions"><button class="secondary" type="button" id="exportBtn">Export CSV</button><button class="secondary" type="button" id="clearBtn">Clear history</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Time</th><th>Sample</th><th>Category</th><th>Temp °C</th><th>pH</th><th>TDS ppm</th><th>Observation</th></tr></thead><tbody id="historyBody"><tr><td colspan="7" class="empty">No saved samples yet. Submit the form to add your first result.</td></tr></tbody></table></div>
+  </section>
+  <div class="footer" id="footerNote">Live mode requires the local Python bridge and an Arduino USB serial connection. TDS estimates and pH measurements require sensor-specific calibration and validation before scientific conclusions are drawn.</div>
+</main>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let historyRows = [];
+function updateCards() {
+  const temp = $('temperature').value;
+  const ph = $('ph').value;
+  const tds = $('tds').value;
+  $('tempValue').innerHTML = (temp === '' ? '—' : Number(temp).toFixed(1)) + ' <span class="metric-unit">°C</span>';
+  $('phValue').textContent = ph === '' ? '—' : Number(ph).toFixed(2);
+  $('tdsValue').innerHTML = (tds === '' ? '—' : Number(tds).toFixed(0)) + ' <span class="metric-unit">ppm</span>';
+  $('tempNote').textContent = 'Current form value · manual entry';
+}
+['temperature','ph','tds'].forEach(id => $(id).addEventListener('input', updateCards));
+function renderHistory() {
+  const body = $('historyBody');
+  if (!historyRows.length) {
+    body.innerHTML = '<tr><td colspan="7" class="empty">No saved samples yet. Submit the form to add your first result.</td></tr>';
+    return;
+  }
+  body.innerHTML = historyRows.map(row => `<tr><td>${row.time}</td><td><strong>${escapeHtml(row.name)}</strong></td><td><span class="tag">${escapeHtml(row.type)}</span></td><td>${row.temp}</td><td>${row.ph}</td><td>${row.tds}</td><td>${escapeHtml(row.notes || '—')}</td></tr>`).join('');
+}
+function escapeHtml(value) { return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+$('sampleForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const row = {
+    time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
+    name: $('sampleName').value.trim() || 'Unnamed sample',
+    type: $('sampleType').value,
+    temp: $('temperature').value === '' ? '—' : Number($('temperature').value).toFixed(1),
+    ph: $('ph').value === '' ? '—' : Number($('ph').value).toFixed(2),
+    tds: $('tds').value === '' ? '—' : Number($('tds').value).toFixed(0),
+    notes: $('notes').value.trim()
+  };
+  historyRows.unshift(row);
+  updateCards(); renderHistory();
+});
+$('resetBtn').addEventListener('click', () => {
+  $('sampleName').value = 'Fresh milk'; $('sampleType').selectedIndex = 0;
+  $('temperature').value = ''; $('ph').value = ''; $('tds').value = ''; $('notes').value = '';
+  updateCards();
+});
+$('clearBtn').addEventListener('click', () => { historyRows = []; renderHistory(); });
+$('exportBtn').addEventListener('click', () => {
+  if (!historyRows.length) { alert('Save at least one sample before exporting.'); return; }
+  const columns = ['Time','Sample','Category','Temperature_C','pH','TDS_ppm','Observation'];
+  const quote = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+  const csv = [columns.map(quote).join(','), ...historyRows.map(r => [r.time,r.name,r.type,r.temp,r.ph,r.tds,r.notes].map(quote).join(','))].join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'milk-test-results.csv'; a.click(); URL.revokeObjectURL(url);
+});
+
+let liveConnected = false;
+async function pollArduino() {
+  try {
+    const response = await fetch('/api/latest', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Bridge endpoint unavailable');
+    const data = await response.json();
+
+    if (data.connected && data.temperature !== null &&
+        data.ph !== null && data.tds !== null) {
+      liveConnected = true;
+      $('connectionText').textContent = 'Arduino connected · live';
+      $('connectionPill').textContent = '● Live readings received';
+      $('connectionDot').style.background = '#b9f3cf';
+      $('footerNote').textContent = 'Live values come from the Arduino over USB through the local Python bridge. TDS estimates and pH measurements still require sensor-specific calibration and validation.';
+      $('temperature').value = Number(data.temperature).toFixed(1);
+      $('ph').value = Number(data.ph).toFixed(2);
+      $('tds').value = Number(data.tds).toFixed(0);
+      $('tempNote').textContent = 'Live Arduino reading · updated ' + (data.updated || 'just now');
+      updateCards();
+    } else {
+      liveConnected = false;
+      $('connectionText').textContent = 'Waiting for Arduino data';
+      $('connectionPill').textContent = '● ' + (data.error || 'Waiting for valid sensor line');
+      $('connectionDot').style.background = '#e9b44c';
+    }
+  } catch (error) {
+    liveConnected = false;
+    $('connectionText').textContent = 'Bridge not connected · manual mode';
+    $('connectionPill').textContent = '● Start milk_bridge.py to enable live readings';
+    $('connectionDot').style.background = '#e9b44c';
+  }
+}
+setInterval(pollArduino, 1000);
+pollArduino();
+updateCards();
+
+
+async function pollArduino() {
+  try {
+    const response = await fetch('/api/latest', {
+      cache: 'no-store'
+    });
+
+    const data = await response.json();
+
+    console.log(data);
+  } catch (error) {
+    console.error('Could not read sensor data:', error);
+  }
+}
+
+pollArduino();
+setInterval(pollArduino, 1000);
+
+</script>
+
+</body>
+</html>
